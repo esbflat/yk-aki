@@ -90,7 +90,7 @@ body.hassel .wrap{padding-bottom:76px}
   <h1>谷塚文化センター 空き状況</h1>
   <div class="upd" id="updbox"><span>最終更新 <b id="upd"></b> <span class="ago" id="ago"></span></span><button class="btn" id="reload" type="button">再読み込み</button>
   <span class="note">「再読み込み」は公開ページを読み直すだけです(予約サイトからその場で空きを取り直すわけではありません)。表示は「最終更新」時点のもので、新しくするには管理者の更新が必要です。</span></div>
-  <div class="meta">まんまるよやくの空き照会から取得 ・ 空き(○)を押して選ぶと、下でまとめて予約に進めます ・ 部屋名の下は施設料金(昼2時間あたり/19:00-21:30は割増)</div>
+  <div class="meta">まんまるよやくの空き照会から取得 ・ 空き(○)を押して選ぶと、下でまとめて予約に進めます ・ 部屋名の下は、選んだ時間帯の施設料金</div>
 </header>
 <div class="ctl">
   <div class="row"><span class="lbl">時間帯(複数選べます)</span><span id="slots" class="row"></span><span class="qa"><button class="chip" type="button" id="slAll">全部</button><button class="chip" type="button" id="slNight">夜だけ</button></span></div>
@@ -107,7 +107,7 @@ const ENC = /*ENC*/null/*ENC*/;
 let DATA = /*DATA*/null/*DATA*/;
 const HOL = /*HOL*/{}/*HOL*/;
 const SHORT = {'ホール':'ホール','第１楽屋':'楽屋1','第２楽屋':'楽屋2','中会議室':'中会議','小会議室':'小会議','第１・２学習室':'学習1・2'};
-const FEE = {'ホール':1140,'第１楽屋':100,'第２楽屋':100,'中会議室':170,'小会議室':100,'第１・２学習室':490};
+const FEE = {'ホール':[1140,1140,1140,1140,1370,1710],'第１楽屋':[100,100,100,100,120,150],'第２楽屋':[100,100,100,100,120,150],'中会議室':[170,170,170,170,200,250],'小会議室':[100,100,100,100,120,150],'第１・２学習室':[490,490,490,490,590,730]};
 const WD = ['日','月','火','水','木','金','土'];
 const store = {get(k,d){try{const v=localStorage.getItem('yk_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('yk_'+k,JSON.stringify(v))}catch(e){}}};
 const SEL = new Map();
@@ -173,7 +173,8 @@ function render(st){
   const lab=i=>DATA.slots[i].replace(/:00/g,'').replace(/^0/,'');
   document.getElementById('legend').innerHTML='<span class="c ok">○</span> 空き　<span class="c ng">×</span> 予約あり'+(multi?'':'　(時間帯 '+DATA.slots[SI[0]]+')');
   const ncol=R.length+(multi?2:1);
-  const t=document.getElementById('tbl'); let h='<thead><tr><th style="text-align:left;padding-left:8px">日付</th>'+(multi?'<th>時間</th>':'')+R.map(r=>'<th>'+(SHORT[r]||r)+(FEE[r]?'<span class="fee">'+FEE[r].toLocaleString()+'円</span>':'')+'</th>').join('')+'</tr></thead><tbody>';
+  const feeLbl=r=>{const a=FEE[r];if(!a)return '';const fs=[...new Set(SI.map(i=>a[i]).filter(x=>x!=null))].sort((x,y)=>x-y);return fs.length?(fs.length===1?fs[0].toLocaleString():fs[0].toLocaleString()+'〜'+fs[fs.length-1].toLocaleString())+'円':'';};
+  const t=document.getElementById('tbl'); let h='<thead><tr><th style="text-align:left;padding-left:8px">日付</th>'+(multi?'<th>時間</th>':'')+R.map(r=>'<th>'+(SHORT[r]||r)+(feeLbl(r)?'<span class="fee">'+feeLbl(r)+'</span>':'')+'</th>').join('')+'</tr></thead><tbody>';
   let lastM='', n=0;
   const cell=(x,d,r,i)=>{const dt=new Date(d+'T00:00:00');
     if(x==='O'){const lab=(dt.getMonth()+1)+'/'+dt.getDate()+'('+WD[dt.getDay()]+') '+DATA.slots[i]+' '+r,k=d+'|'+i+'|'+r;return '<span class="c ok'+(SEL.has(k)?' sel':'')+'" data-k="'+k+'" data-t="'+lab+'">○</span>';}
