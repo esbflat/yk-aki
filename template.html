@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>谷塚 空き状況</title>
+<style>
+:root{--bg:#fff;--fg:#1d1d1f;--sub:#6b6b70;--line:#e3e3e8;--ok:#1f8a4c;--okbg:#e3f5ea;--ng:#b9b9bf;--ngbg:#f3f3f5;--sat:#1d5fc4;--sun:#c62828;--chip:#f0f0f3;--chipon:#1d1d1f;--chiponfg:#fff;--head:#fafafb;--closed:#fde8e8;--closedfg:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#ececf0;--sub:#9a9aa3;--line:#2c2c33;--ok:#5fd08a;--okbg:#173524;--ng:#55555e;--ngbg:#1e1e24;--sat:#7fa8ff;--sun:#ff7d7d;--chip:#24242b;--chipon:#ececf0;--chiponfg:#16161a;--head:#1b1b20;--closed:#3a1f22;--closedfg:#ff9a9a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+header{padding:14px 16px 6px}
+h1{font-size:18px;margin:0}
+.meta{color:var(--sub);font-size:12px;margin-top:2px}
+.meta a{color:inherit}
+.upd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;font-size:13px}
+.upd b{font-variant-numeric:tabular-nums}
+.upd .ago{color:var(--sub);font-size:12px}
+.upd.old b,.upd.old .ago{color:var(--closedfg)}
+.btn{border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.ctl{padding:4px 16px 8px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{font-size:12px;color:var(--sub);width:100%}
+.chip{border:0;border-radius:999px;padding:6px 11px;background:var(--chip);color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--chipon);color:var(--chiponfg)}
+label.tg{font-size:13px;display:flex;gap:6px;align-items:center}
+.wrap{padding:0 8px 24px}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line);font-size:13px}
+thead th{position:sticky;top:0;background:var(--head);z-index:1;font-weight:600;font-size:12px;line-height:1.25}
+thead th .fee{display:block;font-weight:400;font-size:10px;color:var(--sub);margin-top:1px}
+td.d{text-align:left;white-space:nowrap;padding-left:8px;font-variant-numeric:tabular-nums}
+td.d.sat{color:var(--sat)} td.d.sun{color:var(--sun)}
+.hn{display:block;font-size:10px;color:var(--sun)}
+tr.mon td{background:var(--head);font-weight:600;text-align:left;padding:8px}
+.c{border-radius:6px;display:inline-block;min-width:30px;padding:2px 0;font-weight:600}
+.c.ok{background:var(--okbg);color:var(--ok)} .c.ng{color:var(--ng)} .c.ot{color:var(--sub);font-size:11px}
+td.tm{font-size:11px;color:var(--sub);white-space:nowrap;padding:4px 2px;font-variant-numeric:tabular-nums;text-align:right}
+tr.first td{border-top:2px solid var(--line)}
+tbody tr.alt td{background:var(--head)}
+td.d{vertical-align:top}
+#tbl .c.ok{cursor:pointer}
+.qa{display:flex;gap:6px;flex-wrap:wrap}
+.qa .chip{background:transparent;border:1px solid var(--line);font-size:12px;padding:4px 10px}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:16px 16px 22px;border-radius:14px 14px 0 0;z-index:5;max-width:560px;margin:0 auto}
+#sheet h2{font-size:17px;margin:0 0 4px}
+#sheet p{margin:6px 0;font-size:13px;color:var(--sub)}
+#sheet .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#sheet .acts a,#sheet .acts button{flex:1;text-align:center;text-decoration:none;font:inherit;font-size:14px;padding:11px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+#sheet .acts a.pri{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+#sheet .x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--sub);font-size:22px;cursor:pointer}
+tr.closed td{background:var(--closed)}
+td.cl{color:var(--closedfg);font-weight:600;letter-spacing:.3em}
+.c.cl{background:var(--closed);color:var(--closedfg);font-size:11px;padding:2px 4px}
+.legend{font-size:12px;color:var(--sub);padding:0 16px 6px}
+.empty{color:var(--sub);padding:24px 16px;text-align:center}
+#gate{max-width:360px;margin:15vh auto;padding:0 16px;text-align:center}
+#gate input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;width:100%;background:var(--bg);color:var(--fg);margin:12px 0}
+#gate button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:var(--chipon);color:var(--chiponfg)}
+#gate .err{color:var(--sun);font-size:13px;min-height:1.5em}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:var(--bg);z-index:20}
+#load[hidden]{display:none}
+#load .sp{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--chipon);border-radius:50%;animation:spin .8s linear infinite}
+#load span{font-size:13px;color:var(--sub)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.upd .note{flex-basis:100%;color:var(--sub);font-size:11px;margin-top:1px;line-height:1.4}
+.c.ok.sel{background:var(--ok);color:#fff;box-shadow:0 0 0 2px var(--ok)}
+#selbar{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:10px 12px;display:flex;gap:8px;align-items:center;z-index:6}
+#selbar[hidden]{display:none}
+#selbar .cnt{font-size:13px;font-weight:600;white-space:nowrap}
+#selbar .sp{flex:1}
+#selbar a,#selbar button{font:inherit;font-size:13px;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);text-decoration:none;cursor:pointer;white-space:nowrap}
+#selbar a.pri{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+#selbar .clr{padding:9px 10px}
+body.hassel .wrap{padding-bottom:76px}
+</style>
+</head>
+<body>
+<div id="load"><div class="sp"></div><span id="loadmsg">読み込み中…</span></div>
+<div id="gate" hidden>
+  <h1>谷塚 空き状況</h1>
+  <p class="meta">合言葉を入れてください</p>
+  <input id="pw" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ひらがなで入力">
+  <button id="go">開く</button>
+  <p class="err" id="err"></p>
+</div>
+<div id="app" hidden>
+<header>
+  <h1>谷塚文化センター 空き状況</h1>
+  <div class="upd" id="updbox"><span>最終更新 <b id="upd"></b> <span class="ago" id="ago"></span></span><button class="btn" id="reload" type="button">再読み込み</button>
+  <span class="note">「再読み込み」は公開ページを読み直すだけです(予約サイトからその場で空きを取り直すわけではありません)。表示は「最終更新」時点のもので、新しくするには管理者の更新が必要です。</span></div>
+  <div class="meta">まんまるよやくの空き照会から取得 ・ 空き(○)を押して選ぶと、下でまとめて予約に進めます ・ 部屋名の下は施設料金(昼2時間あたり/19:00-21:30は割増)</div>
+</header>
+<div class="ctl">
+  <div class="row"><span class="lbl">時間帯(複数選べます)</span><span id="slots" class="row"></span><span class="qa"><button class="chip" type="button" id="slAll">全部</button><button class="chip" type="button" id="slNight">夜だけ</button></span></div>
+  <div class="row"><span class="lbl">曜日</span><span id="wds" class="row"></span></div>
+  <div class="row"><span class="lbl">部屋</span><span id="rooms" class="row"></span></div>
+  <label class="tg"><input type="checkbox" id="only"> 空きのある日・時間帯だけ表示</label>
+</div>
+<div class="legend" id="legend"></div>
+<div class="wrap"><table id="tbl"></table><div class="empty" id="empty" hidden>条件に合う日はありません</div></div>
+<div id="selbar" hidden><span class="cnt" id="selcnt"></span><span class="sp"></span><button type="button" id="selcopy">コピー</button><a class="pri" id="selgo" href="https://www.manmaruyoyaku2.jp/mnet/reserve/gin_menu" target="_blank" rel="noopener">まんまるよやくを開く</a><button type="button" class="clr" id="selclr" aria-label="選択をクリア">×</button></div>
+</div>
+<script>
+const ENC = /*ENC*/null/*ENC*/;
+let DATA = /*DATA*/null/*DATA*/;
+const HOL = /*HOL*/{}/*HOL*/;
+const SHORT = {'ホール':'ホール','第１楽屋':'楽屋1','第２楽屋':'楽屋2','中会議室':'中会議','小会議室':'小会議','第１・２学習室':'学習1・2'};
+const FEE = {'ホール':1140,'第１楽屋':100,'第２楽屋':100,'中会議室':170,'小会議室':100,'第１・２学習室':490};
+const WD = ['日','月','火','水','木','金','土'];
+const store = {get(k,d){try{const v=localStorage.getItem('yk_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('yk_'+k,JSON.stringify(v))}catch(e){}}};
+const SEL = new Map();
+
+async function decrypt(pass){
+  const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(ENC.salt),iterations:ENC.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b(ENC.iv)},key,b(ENC.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function showLoad(msg){const l=document.getElementById('load');if(l){document.getElementById('loadmsg').textContent=msg||'読み込み中…';l.hidden=false}}
+function hideLoad(){const l=document.getElementById('load');if(l)l.hidden=true}
+async function boot(){
+  if(!ENC){start();return}
+  const saved=store.get('pw',null);
+  if(saved){try{DATA=await decrypt(saved);start();return}catch(e){}}
+  hideLoad();
+  const g=document.getElementById('gate'); g.hidden=false;
+  const tryIt=async()=>{const p=document.getElementById('pw').value.replace(/^[\s　]+|[\s　]+$/g,'').normalize('NFC');showLoad('読み込み中…');try{DATA=await decrypt(p);store.set('pw',p);g.hidden=true;start()}catch(e){hideLoad();document.getElementById('err').textContent='合言葉が違います'}};
+  document.getElementById('go').onclick=tryIt;
+  document.getElementById('pw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)tryIt()};
+}
+function chips(el,items,sel,multi,onchange){
+  el.innerHTML='';
+  items.forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(sel.includes(v)?' on':'');b.textContent=t;b.type='button';
+    b.onclick=()=>{if(multi){const i=sel.indexOf(v);i>=0?(sel.length>1&&sel.splice(i,1)):sel.push(v)}else{sel.length=0;sel.push(v)}onchange();chips(el,items,sel,multi,onchange)};el.appendChild(b)});
+}
+function start(){
+  document.getElementById('app').hidden=false; hideLoad();
+  const fd=new Date(DATA.fetched_at+':00');
+  document.getElementById('upd').textContent=fd.getFullYear()+'/'+(fd.getMonth()+1)+'/'+fd.getDate()+'('+WD[fd.getDay()]+') '+DATA.fetched_at.slice(11,16);
+  const ago=()=>{const m=Math.round((Date.now()-fd)/60000);document.getElementById('ago').textContent=m<1?'(たった今)':m<60?'('+m+'分前)':m<1440?'('+Math.floor(m/60)+'時間前)':'('+Math.floor(m/1440)+'日前・古い可能性があります)';document.getElementById('updbox').classList.toggle('old',m>=1440)};
+  ago(); setInterval(ago,60000);
+  document.getElementById('reload').onclick=()=>{showLoad('再読み込み中…');location.href=location.pathname+'?t='+Date.now()};
+  const S=DATA.slots, R=DATA.room_order;
+  const st={slot:store.get('slot',[String(S.length-1)]),wd:store.get('wd',['0','1','2','3','4','5','6','h']),room:store.get('room',R.slice()),only:store.get('only',false)};
+  st.room=st.room.filter(r=>R.includes(r)); if(!st.room.length) st.room=R.slice();
+  if(st.slot.includes('all')) st.slot=S.map((s,i)=>String(i));
+  st.slot=st.slot.filter(v=>+v<S.length); if(!st.slot.length) st.slot=[String(S.length-1)];
+  const slotItems=S.map((s,i)=>[String(i),s.replace(/:00/g,'').replace(/^0/,'')]);
+  const rd=()=>{store.set('slot',st.slot);store.set('wd',st.wd);store.set('room',st.room);render(st)};
+  const slEl=document.getElementById('slots'), setSl=v=>{st.slot.length=0;v.forEach(x=>st.slot.push(x));chips(slEl,slotItems,st.slot,true,rd);rd()};
+  chips(slEl,slotItems,st.slot,true,rd);
+  document.getElementById('slAll').onclick=()=>setSl(S.map((s,i)=>String(i)));
+  document.getElementById('slNight').onclick=()=>setSl([String(S.length-1)]);
+  const bar=document.getElementById('selbar');
+  const updSel=()=>{const n=SEL.size;bar.hidden=n===0;document.body.classList.toggle('hassel',n>0);document.getElementById('selcnt').textContent=n+'件選択';};
+  const selText=()=>[...SEL.values()].map(v=>'谷塚文化センター '+v).join('\n');
+  document.getElementById('tbl').onclick=e=>{const c=e.target.closest('.c.ok');if(!c)return;
+    const k=c.dataset.k;if(SEL.has(k)){SEL.delete(k);c.classList.remove('sel')}else{SEL.set(k,c.dataset.t);c.classList.add('sel')}updSel()};
+  document.getElementById('selcopy').onclick=async(ev)=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(selText());b.textContent='コピーしました';setTimeout(()=>b.textContent='コピー',1500)}catch(e){b.textContent='コピー失敗'}};
+  document.getElementById('selgo').onclick=()=>{try{navigator.clipboard.writeText(selText())}catch(e){}};
+  document.getElementById('selclr').onclick=()=>{SEL.clear();document.querySelectorAll('#tbl .c.ok.sel').forEach(x=>x.classList.remove('sel'));updSel()};
+  updSel();
+  chips(document.getElementById('wds'),[['1','月'],['2','火'],['3','水'],['4','木'],['5','金'],['6','土'],['0','日'],['h','祝']],st.wd,true,rd);
+  chips(document.getElementById('rooms'),R.map(r=>[r,SHORT[r]||r]),st.room,true,rd);
+  const o=document.getElementById('only'); o.checked=st.only; o.onchange=()=>{st.only=o.checked;store.set('only',st.only);render(st)};
+  render(st);
+}
+function render(st){
+  const R=DATA.room_order.filter(r=>st.room.includes(r)), SI=st.slot.map(Number).sort((a,b)=>a-b), multi=SI.length>1;
+  const lab=i=>DATA.slots[i].replace(/:00/g,'').replace(/^0/,'');
+  document.getElementById('legend').innerHTML='<span class="c ok">○</span> 空き　<span class="c ng">×</span> 予約あり'+(multi?'':'　(時間帯 '+DATA.slots[SI[0]]+')');
+  const ncol=R.length+(multi?2:1);
+  const t=document.getElementById('tbl'); let h='<thead><tr><th style="text-align:left;padding-left:8px">日付</th>'+(multi?'<th>時間</th>':'')+R.map(r=>'<th>'+(SHORT[r]||r)+(FEE[r]?'<span class="fee">'+FEE[r].toLocaleString()+'円</span>':'')+'</th>').join('')+'</tr></thead><tbody>';
+  let lastM='', n=0;
+  const cell=(x,d,r,i)=>{const dt=new Date(d+'T00:00:00');
+    if(x==='O'){const lab=(dt.getMonth()+1)+'/'+dt.getDate()+'('+WD[dt.getDay()]+') '+DATA.slots[i]+' '+r,k=d+'|'+i+'|'+r;return '<span class="c ok'+(SEL.has(k)?' sel':'')+'" data-k="'+k+'" data-t="'+lab+'">○</span>';}
+    return x==='Ｘ'||x==='X'?'<span class="c ng">×</span>':x==='休館'?'<span class="c cl">休館</span>':'<span class="c ot">'+(x||'-')+'</span>'};
+  for(const d of DATA.days){
+    const dt=new Date(d.date+'T00:00:00'), w=dt.getDay(), hol=HOL[d.date];
+    if(!(st.wd.includes(String(w))||(hol&&st.wd.includes('h')))) continue;
+    const allClosed=Object.values(d.rooms).every(a=>a.length&&a.every(x=>x==='休館'));
+    let rows=SI.filter(i=>!st.only||R.some(r=>(d.rooms[r]||[])[i]==='O'));
+    if(!allClosed&&!rows.length) continue;
+    const m=d.date.slice(0,7); if(m!==lastM){h+='<tr class="mon"><td colspan="'+ncol+'">'+(+m.slice(5))+'月</td></tr>';lastM=m}
+    const cls=hol||w===0?'sun':w===6?'sat':'', alt=multi&&n%2?' alt':'';
+    const dl=(dt.getMonth()+1)+'/'+dt.getDate()+'('+WD[w]+')'+(hol?'<span class="hn">'+hol+'</span>':'');
+    if(allClosed){h+='<tr class="closed first"><td class="d '+cls+'">'+dl+'</td><td class="cl" colspan="'+(ncol-1)+'">休館</td></tr>';n++;continue}
+    rows.forEach((i,k)=>{
+      h+='<tr class="'+(k===0?'first':'')+alt+'">';
+      if(k===0) h+='<td class="d '+cls+'"'+(rows.length>1?' rowspan="'+rows.length+'"':'')+'>'+dl+'</td>';
+      if(multi) h+='<td class="tm">'+lab(i)+'</td>';
+      for(const r of R) h+='<td>'+cell((d.rooms[r]||[])[i],d.date,r,i)+'</td>';
+      h+='</tr>';
+    });
+    n++;
+  }
+  t.innerHTML=h+'</tbody>'; document.getElementById('empty').hidden=n>0;
+}
+boot();
+</script>
+</body>
+</html>
