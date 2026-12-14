@@ -18,12 +18,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: 合言葉シークレットの確認(無ければ中止=平文公開を防ぐ)
+        env:
+          PASS: ${{ secrets.YK_PASS }}
+        run: '[ -n "$PASS" ] || { echo "YK_PASS secret が未設定です。暗号化できないため中止します。"; exit 1; }'
       - run: pip install playwright cryptography
       - run: python -m playwright install --with-deps chromium
       - name: 空き状況を取得
         run: python fetch_aki.py data.json
       - name: ページを生成(暗号化)
-        run: python build_page.py data.json index.html "${{ secrets.YK_PASS }}"
+        env:
+          PASS: ${{ secrets.YK_PASS }}
+        run: python build_page.py data.json index.html "$PASS"
       - name: コミット&プッシュ
         run: |
           git config user.name "yk-bot"
